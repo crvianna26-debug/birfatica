@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>birfática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0B0F1E;
+    --bg-1:#121834;
+    --panel:#161D3D;
+    --line: rgba(255,255,255,0.08);
+    --text:#EDEFFB;
+    --text-dim:#8A90B3;
+    --accent:#6EF2B8;
+    --accent-dim: rgba(110,242,184,0.15);
+    --warn:#FF6B5C;
+    --warn-dim: rgba(255,107,92,0.15);
+    --gold:#FFC857;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background: radial-gradient(circle at 20% -10%, var(--bg-1), var(--bg-0) 60%);
+    color:var(--text);
+    font-family:'Space Grotesk', system-ui, sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px 16px;
+  }
+  .app{
+    width:100%;
+    max-width:420px;
+  }
+  .hidden{ display:none !important; }
+
+  /* ---- menu ---- */
+  .menu{
+    text-align:center;
+    padding: 50px 20px;
+  }
+  .menu-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:64px;
+    font-weight:700;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    margin:0 0 10px 0;
+    line-height:1.05;
+  }
+  .menu-title span{ color: var(--accent); }
+  .menu-sub{
+    color:var(--text-dim);
+    font-size:14px;
+    margin:0 0 34px 0;
+  }
+  .btn{
+    display:inline-block;
+    background: var(--accent);
+    color:#08130E;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:17px;
+    border:none;
+    border-radius:14px;
+    padding:16px 36px;
+    cursor:pointer;
+    transition: transform .1s ease, background .15s ease;
+  }
+  .btn:active{ transform: scale(0.96); background:#5CDBA3; }
+  .btn.secondary{
+    background: transparent;
+    border:1px solid var(--line);
+    color: var(--text);
+  }
+
+  /* ---- top bar (jogo) ---- */
+  .top{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin:0 0 4px 0;
+  }
+  .level-num{
+    font-size:52px;
+    font-weight:700;
+    line-height:1;
+    letter-spacing:-.02em;
+  }
+  .level-num span{ color: var(--accent); }
+  .stats{
+    text-align:right;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--text-dim);
+  }
+  .stats b{ color:var(--text); font-weight:700; }
+
+  .card{
+    background: var(--panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding: 22px 24px 26px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .card.correct{ border-color: var(--accent); background: linear-gradient(180deg, var(--accent-dim), var(--panel) 70%); }
+  .card.wrong{ border-color: var(--warn); background: linear-gradient(180deg, var(--warn-dim), var(--panel) 70%); }
+
+  .timer-track{
+    height:5px;
+    width:100%;
+    background: var(--line);
+    border-radius:3px;
+    overflow:hidden;
+    margin-bottom:20px;
+  }
+  .timer-fill{
+    height:100%;
+    width:100%;
+    background: linear-gradient(90deg, var(--accent), #4FD8FF);
+    transform-origin: left;
+    transition: width .1s linear, background .2s ease;
+  }
+  .timer-fill.low{ background: linear-gradient(90deg, var(--warn), #FF9A5C); }
+
+  .question{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:44px;
+    letter-spacing:-.01em;
+    margin-bottom: 22px;
+    min-height:54px;
+  }
+
+  .answer-input{
+    width:100%;
+    background: var(--bg-0);
+    border:1px solid var(--line);
+    border-radius:14px;
+    color:var(--text);
+    font-family:'JetBrains Mono', monospace;
+    font-size:26px;
+    text-align:center;
+    padding:12px 10px;
+    outline:none;
+    -moz-appearance: textfield;
+  }
+  .answer-input::-webkit-outer-spin-button,
+  .answer-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .answer-input:focus{ border-color: var(--accent); }
+
+  .feedback{
+    min-height: 20px;
+    margin-top:12px;
+    font-size:14px;
+    font-weight:500;
+  }
+  .feedback.correct{ color: var(--accent); }
+  .feedback.wrong{ color: var(--warn); }
+
+  .keypad{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:8px;
+    margin-top:18px;
+  }
+  .key{
+    background: var(--bg-0);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:'JetBrains Mono', monospace;
+    font-size:19px;
+    border-radius:12px;
+    padding:14px 0;
+    cursor:pointer;
+    user-select:none;
+    transition: transform .08s ease, background .15s ease;
+  }
+  .key:active{ transform: scale(0.94); background:#1E2650; }
+  .key.enter{
+    background: var(--accent);
+    color:#08130E;
+    font-weight:700;
+  }
+  .key.enter:active{ background:#5CDBA3; }
+  .key.back{ color: var(--text-dim); }
+
+  .footer-note{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:12px;
+    margin-top:16px;
+    line-height:1.5;
+  }
+
+  /* ---- tela de resultado ---- */
+  .result-title{
+    text-align:center;
+    font-size:26px;
+    font-weight:700;
+    margin: 4px 0 22px 0;
+  }
+  .result-title span{ color: var(--warn); }
+  .report{
+    background: var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding: 18px 20px;
+    margin-bottom:22px;
+  }
+  .report-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:11px 0;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  .report-row:last-child{ border-bottom:none; }
+  .report-row .label{ color: var(--text-dim); }
+  .report-row .value{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:16px;
+  }
+  .report-row .value.gold{ color: var(--gold); }
+  .result-actions{
+    display:flex;
+    justify-content:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TELA 1: MENU -->
+  <div class="menu" id="menuScreen">
+    <p class="menu-title">bir<span>fática</span></p>
+    <p class="menu-sub">cálculo mental, nível sem fim</p>
+    <button class="btn" id="playBtn">Jogar</button>
+  </div>
+
+  <!-- TELA 2: JOGO -->
+  <div id="gameScreen" class="hidden">
+    <div class="top">
+      <div>
+        <p class="eyebrow">nível</p>
+        <div class="level-num"><span id="levelDisplay">1</span></div>
+      </div>
+      <div class="stats">
+        sequência <b id="streakDisplay">0</b><br>
+        recorde <b id="bestDisplay">1</b>
+      </div>
+    </div>
+
+    <div class="card" id="card">
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="question" id="question">…</div>
+      <input class="answer-input" id="answerInput" type="text" inputmode="numeric" autocomplete="off" placeholder="?">
+      <div class="feedback" id="feedback">&nbsp;</div>
+
+      <div class="keypad" id="keypad">
+        <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+        <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+        <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+        <div class="key back" data-k="back">⌫</div><div class="key" data-k="0">0</div><div class="key enter" data-k="enter">OK</div>
+      </div>
+    </div>
+
+    <p class="footer-note">20 segundos por conta. Acerte a tempo pra subir de nível.</p>
+  </div>
+
+  <!-- TELA 3: RESULTADO -->
+  <div id="resultScreen" class="hidden">
+    <p class="result-title">Fim de <span>partida</span></p>
+    <div class="report">
+      <div class="report-row"><span class="label">Errou no nível</span><span class="value" id="rLevel">-</span></div>
+      <div class="report-row"><span class="label">Resposta certa era</span><span class="value" id="rAnswer">-</span></div>
+      <div class="report-row"><span class="label">Média de tempo por conta</span><span class="value" id="rAvg">-</span></div>
+      <div class="report-row"><span class="label">Recorde máximo</span><span class="value gold" id="rBest">-</span></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn" id="retryBtn">Tentar novamente</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const TIME_LIMIT = 20; // segundos
+
+  const state = {
+    level: 1,
+    best: 1,
+    streak: 0,
+    answer: null,
+    timeLeft: TIME_LIMIT,
+    timerId: null,
+    locked: false,
+    questionStart: 0,
+    runTimes: [],
+    lastQuestionText: null,
+  };
+
+  const menuScreen = document.getElementById('menuScreen');
+  const gameScreen = document.getElementById('gameScreen');
+  const resultScreen = document.getElementById('resultScreen');
+  const playBtn = document.getElementById('playBtn');
+  const retryBtn = document.getElementById('retryBtn');
+
+  const levelDisplay = document.getElementById('levelDisplay');
+  const bestDisplay = document.getElementById('bestDisplay');
+  const streakDisplay = document.getElementById('streakDisplay');
+  const questionEl = document.getElementById('question');
+  const input = document.getElementById('answerInput');
+  const card = document.getElementById('card');
+  const feedback = document.getElementById('feedback');
+  const keypad = document.getElementById('keypad');
+  const timerFill = document.getElementById('timerFill');
+
+  const rLevel = document.getElementById('rLevel');
+  const rAnswer = document.getElementById('rAnswer');
+  const rAvg = document.getElementById('rAvg');
+  const rBest = document.getElementById('rBest');
+
+  // --- som (sintetizado, sem arquivos externos) ---
+  let audioCtx = null;
+  function getCtx(){
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  }
+  function playTone(freq, start, duration, type, gainPeak){
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, ctx.currentTime + start);
+    gain.gain.linearRampToValueAtTime(gainPeak, ctx.currentTime + start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(ctx.currentTime + start);
+    osc.stop(ctx.currentTime + start + duration + 0.05);
+  }
+  function playCorrectSound(){
+    playTone(523.25, 0,   0.12, 'triangle', 0.15);
+    playTone(659.25, 0.1, 0.16, 'triangle', 0.15);
+    playTone(783.99, 0.2, 0.22, 'triangle', 0.15);
+  }
+  function playWrongSound(){
+    playTone(220, 0,    0.18, 'sawtooth', 0.12);
+    playTone(164, 0.12, 0.28, 'sawtooth', 0.12);
+  }
+
+  function randInt(min, max){
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateQuestion(level){
+    let opPool;
+    if (level < 3) opPool = ['div','sub'];
+    else if (level < 8) opPool = ['div','sub','add'];
+    else if (level < 15) opPool = ['sub','add','div'];
+    else opPool = ['mul','div','sub','add'];
+
+    const op = opPool[randInt(0, opPool.length - 1)];
+    let a, b, answer, text;
+
+    switch(op){
+      case 'add': {
+        const max = 5 + level * 2;
+        a = randInt(1, max); b = randInt(1, max);
+        answer = a + b; text = `${a} + ${b}`;
+        break;
+      }
+      case 'sub': {
+        const max = 5 + level * 2;
+        a = randInt(2, max); b = randInt(1, a);
+        answer = a - b; text = `${a} − ${b}`;
+        break;
+      }
+      case 'mul': {
+        const maxFactorA = Math.min(2 + Math.floor(level / 2), 24);
+        const maxFactorB = Math.min(3 + Math.floor(level / 4), 12);
+        a = randInt(2, maxFactorA); b = randInt(2, maxFactorB);
+        answer = a * b; text = `${a} × ${b}`;
+        break;
+      }
+      case 'div': {
+        const divisor = randInt(2, 2 + Math.floor(level / 3));
+        const quotient = randInt(2, 3 + Math.floor(level / 2));
+        a = divisor * quotient; b = divisor;
+        answer = quotient; text = `${a} ÷ ${b}`;
+        break;
+      }
+    }
+    return { text, answer };
+  }
+
+  function generateUniqueQuestion(level){
+    let q = generateQuestion(level);
+    let attempts = 0;
+    while (q.text === state.lastQuestionText && attempts < 15){
+      q = generateQuestion(level);
+      attempts++;
+    }
+    return q;
+  }
+
+  function render(){
+    levelDisplay.textContent = state.level;
+    bestDisplay.textContent = state.best;
+    streakDisplay.textContent = state.streak;
+  }
+
+  function stopTimer(){
+    if (state.timerId){
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  function startTimer(){
+    state.timeLeft = TIME_LIMIT;
+    updateTimerBar();
+    stopTimer();
+    state.timerId = setInterval(() => {
+      state.timeLeft -= 0.1;
+      updateTimerBar();
+      if (state.timeLeft <= 0){
+        stopTimer();
+        resolveRound(false, true);
+      }
+    }, 100);
+  }
+
+  function updateTimerBar(){
+    const pct = Math.max(0, (state.timeLeft / TIME_LIMIT) * 100);
+    timerFill.style.width = pct + '%';
+    timerFill.classList.toggle('low', state.timeLeft <= 6);
+  }
+
+  function newQuestion(){
+    state.locked = false;
+    const q = generateUniqueQuestion(state.level);
+    state.lastQuestionText = q.text;
+    state.answer = q.answer;
+    questionEl.textContent = q.text;
+    input.value = '';
+    card.classList.remove('correct','wrong');
+    feedback.textContent = '\u00A0';
+    feedback.className = 'feedback';
+    state.questionStart = performance.now();
+    startTimer();
+    input.focus();
+  }
+
+  function resolveRound(correct, timedOut){
+    if (state.locked) return;
+    state.locked = true;
+    stopTimer();
+
+    const elapsed = (performance.now() - state.questionStart) / 1000;
+    state.runTimes.push(elapsed);
+
+    if (correct){
+      state.level += 1;
+      state.streak += 1;
+      state.best = Math.max(state.best, state.level);
+      card.classList.add('correct');
+      feedback.textContent = 'Isso aí — próximo nível.';
+      feedback.classList.add('correct');
+      playCorrectSound();
+      render();
+      setTimeout(newQuestion, 700);
+    } else {
+      card.classList.add('wrong');
+      feedback.textContent = timedOut ? 'Tempo esgotado!' : 'Resposta errada.';
+      feedback.classList.add('wrong');
+      playWrongSound();
+      render();
+      setTimeout(() => showResult(timedOut), 700);
+    }
+  }
+
+  function showResult(){
+    const missedLevel = state.level;
+    const avg = state.runTimes.reduce((s, t) => s + t, 0) / state.runTimes.length;
+
+    rLevel.textContent = missedLevel;
+    rAnswer.textContent = state.answer;
+    rAvg.textContent = avg.toFixed(2) + ' s';
+    rBest.textContent = state.best;
+
+    gameScreen.classList.add('hidden');
+    resultScreen.classList.remove('hidden');
+  }
+
+  function submit(){
+    if (state.locked) return;
+    if (input.value.trim() === '') return;
+    const given = parseInt(input.value, 10);
+    resolveRound(given === state.answer, false);
+  }
+
+  function startRun(){
+    state.level = 1;
+    state.streak = 0;
+    state.runTimes = [];
+    state.lastQuestionText = null;
+    menuScreen.classList.add('hidden');
+    resultScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    render();
+    newQuestion();
+  }
+
+  playBtn.addEventListener('click', startRun);
+  retryBtn.addEventListener('click', startRun);
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submit();
+  });
+
+  keypad.addEventListener('click', (e) => {
+    const k = e.target.closest('.key');
+    if (!k) return;
+    const val = k.dataset.k;
+    if (val === 'enter'){
+      submit();
+    } else if (val === 'back'){
+      input.value = input.value.slice(0, -1);
+      input.focus();
+    } else {
+      input.value += val;
+      input.focus();
+    }
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
